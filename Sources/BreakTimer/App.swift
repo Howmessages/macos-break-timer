@@ -1,21 +1,62 @@
 import SwiftUI
+import Combine
 import ServiceManagement
 
 @main
 struct BreakTimerApp: App {
-	@StateObject private var engine = Engine()
+	@NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
 	var body: some Scene {
-		MenuBarExtra {
-			MenuView(engine: engine)
-		} label: {
-			Label(menuTitle, systemImage: engine.phase == .countdown ? "hourglass" : "timer")
-				.onAppear { engine.start() }
+		SwiftUI.Settings { EmptyView() }
+	}
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
+	private let engine = Engine()
+	private var statusItem: NSStatusItem!
+	private var popover: NSPopover?
+	private var cancellable: AnyCancellable?
+
+	func applicationDidFinishLaunching(_ notification: Notification) {
+		statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+		if let button = statusItem.button {
+			button.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+			button.imagePosition = .imageOnly
+			button.target = self
+			button.action = #selector(togglePopover)
 		}
-		.menuBarExtraStyle(.window)
+		cancellable = engine.$phase.removeDuplicates()
+			.sink { [weak self] _ in self?.refreshTitle() }
+		refreshTitle()
+		engine.start()
 	}
 
-	private var menuTitle: String { format(engine.activeSeconds) }
+	private var lastTitle = ""
+	private var lastSymbol = ""
+	private func refreshTitle() {
+		guard let button = statusItem.button else { return }
+		let title = ""
+		if title != lastTitle { button.title = title; lastTitle = title }
+		let symbol = engine.phase == .countdown ? "hourglass" : "timer"
+		if symbol != lastSymbol {
+			button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+			lastSymbol = symbol
+		}
+	}
+
+	@objc private func togglePopover() {
+		if let popover, popover.isShown { popover.performClose(nil); return }
+		guard let button = statusItem.button else { return }
+		let p = NSPopover()
+		p.behavior = .transient
+		p.delegate = self
+		p.contentViewController = NSHostingController(rootView: MenuView(engine: engine))
+		p.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+		popover = p
+	}
+
+	func popoverDidClose(_ notification: Notification) { popover = nil }
 }
 
 func format(_ s: Int) -> String {
