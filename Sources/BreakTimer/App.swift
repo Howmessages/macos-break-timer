@@ -79,7 +79,7 @@ struct MenuView: View {
 			}
 			Divider()
 			Stepper("Work time: \(workMinutes) min", value: $workMinutes, in: 1...1440)
-			Stepper("Countdown: \(countdownSeconds) sec", value: $countdownSeconds, in: 5...3600, step: 5)
+			Stepper("Rest time: \(countdownSeconds) sec", value: $countdownSeconds, in: 5...3600, step: 5)
 			Stepper("Idle after: \(idleSeconds) sec", value: $idleSeconds, in: 1...60)
 			Toggle("Start at login", isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
 			Divider()
@@ -94,7 +94,7 @@ struct MenuView: View {
 	}
 
 	private var status: String {
-		if engine.phase == .countdown { return "Break countdown: \(engine.countdownRemaining)s" }
+		if engine.phase == .countdown { return "Rest time: \(engine.countdownRemaining)s" }
 		if let r = engine.idleResetRemaining { return "Paused. Resets in \(r)s if you stay away" }
 		if engine.isIdle { return "Paused (not in use)" }
 		return "Tracking"
