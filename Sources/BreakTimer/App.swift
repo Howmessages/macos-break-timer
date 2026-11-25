@@ -2,15 +2,6 @@ import SwiftUI
 import Combine
 import ServiceManagement
 
-@main
-struct BreakTimerApp: App {
-	@NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-
-	var body: some Scene {
-		SwiftUI.Settings { EmptyView() }
-	}
-}
-
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 	private let engine = Engine()
