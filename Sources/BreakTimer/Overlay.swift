@@ -15,6 +15,9 @@ struct CountdownView: View {
 			Text("\(model.remaining)")
 				.font(.system(size: 64, weight: .bold, design: .rounded))
 				.monospacedDigit()
+				.lineLimit(1)
+				.fixedSize()
+				.frame(minWidth: 150)
 		}
 		.foregroundStyle(.white)
 		.padding(.horizontal, 36)
@@ -27,6 +30,7 @@ struct CountdownView: View {
 @MainActor
 final class OverlayController {
 	private var panel: NSPanel?
+	private var host: NSHostingView<CountdownView>?
 	private let model = CountdownModel()
 
 	func show(remaining: Int) {
@@ -43,10 +47,11 @@ final class OverlayController {
 			p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
 			let host = NSHostingView(rootView: CountdownView(model: model))
 			p.contentView = host
-			p.setContentSize(host.fittingSize)
+			self.host = host
 			panel = p
 		}
-		if let p = panel, let screen = NSScreen.main {
+		if let p = panel, let host, let screen = NSScreen.main {
+			p.setContentSize(host.fittingSize)
 			let f = screen.visibleFrame
 			let s = p.frame.size
 			p.setFrameOrigin(NSPoint(x: f.midX - s.width / 2, y: f.maxY - s.height - 24))
