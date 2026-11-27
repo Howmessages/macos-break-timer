@@ -18,18 +18,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 			button.action = #selector(togglePopover)
 		}
 		cancellable = engine.$phase.removeDuplicates()
-			.sink { [weak self] _ in self?.refreshTitle() }
-		refreshTitle()
+			.sink { [weak self] phase in self?.refreshIcon(phase) }
+		refreshIcon(engine.phase)
 		engine.start()
 	}
 
-	private var lastTitle = ""
 	private var lastSymbol = ""
-	private func refreshTitle() {
+	private func refreshIcon(_ phase: Engine.Phase) {
 		guard let button = statusItem.button else { return }
-		let title = ""
-		if title != lastTitle { button.title = title; lastTitle = title }
-		let symbol = engine.phase == .countdown ? "hourglass" : "timer"
+		let symbol = phase == .countdown ? "hourglass" : "timer"
 		if symbol != lastSymbol {
 			button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
 			lastSymbol = symbol
