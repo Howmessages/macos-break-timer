@@ -54,7 +54,7 @@ final class OverlayController {
 			p.setContentSize(host.fittingSize)
 			let f = screen.visibleFrame
 			let s = p.frame.size
-			p.setFrameOrigin(NSPoint(x: f.midX - s.width / 2, y: f.maxY - s.height - 24))
+			p.setFrameOrigin(NSPoint(x: f.midX - s.width / 2, y: f.midY - s.height / 2))
 			p.orderFrontRegardless()
 		}
 	}
