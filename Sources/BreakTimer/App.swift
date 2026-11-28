@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 	private let engine = Engine()
 	private var statusItem: NSStatusItem!
 	private var popover: NSPopover?
+	private var clickMonitor: Any?
 	private var cancellable: AnyCancellable?
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
@@ -42,9 +43,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 		p.contentViewController = NSHostingController(rootView: MenuView(engine: engine))
 		p.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
 		popover = p
+		clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] _ in
+			MainActor.assumeIsolated { self?.popover?.performClose(nil) }
+		}
 	}
 
-	func popoverDidClose(_ notification: Notification) { popover = nil }
+	func popoverDidClose(_ notification: Notification) {
+		popover = nil
+		if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
+		clickMonitor = nil
+	}
 }
 
 func format(_ s: Int) -> String {
