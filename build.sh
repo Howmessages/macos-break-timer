@@ -2,7 +2,9 @@
 set -e
 cd "$(dirname "$0")"
 swift build -c release
-APP="Break Timer.app"
+APP="/Applications/Break Timer.app"
+pkill -x BreakTimer || true
+for i in {1..50}; do pgrep -x BreakTimer >/dev/null || break; sleep 0.1; done
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
@@ -22,4 +24,5 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --sign - "$APP"
-echo "Built $APP"
+open "$APP"
+echo "Installed and started $APP"
