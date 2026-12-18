@@ -7,10 +7,12 @@ enum Settings {
 	static let workMinutes = "workMinutes"          // active time before the countdown shows
 	static let countdownSeconds = "countdownSeconds" // visible countdown AND idle-reset countdown
 	static let idleSeconds = "idleSeconds"           // no input for this long = "not using the Mac"
+	static let playSound = "playSound"               // play a sound when the countdown ends
 
 	static let defaultWorkMinutes = 20
 	static let defaultCountdownSeconds = 20
 	static let defaultIdleSeconds = 5
+	static let defaultPlaySound = true
 }
 
 @MainActor
@@ -67,6 +69,7 @@ final class Engine: ObservableObject {
 			countdownRemaining -= 1
 			if countdownRemaining <= 0 {
 				overlay.hide()
+				if UserDefaults.standard.boolOrDefault(Settings.playSound, Settings.defaultPlaySound) { DoneSound.play() }
 				phase = .tracking
 				activeSeconds = 0
 				idleResetRemaining = nil
@@ -101,5 +104,11 @@ final class Engine: ObservableObject {
 extension UserDefaults {
 	func integerOrDefault(_ key: String, _ fallback: Int) -> Int {
 		object(forKey: key) == nil ? fallback : integer(forKey: key)
+	}
+}
+
+extension UserDefaults {
+	func boolOrDefault(_ key: String, _ fallback: Bool) -> Bool {
+		object(forKey: key) == nil ? fallback : bool(forKey: key)
 	}
 }

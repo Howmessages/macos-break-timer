@@ -5,7 +5,7 @@ A small macOS menu bar app that reminds you to take a break. It measures how lon
 ## How it works
 
 1. **Tracking.** While you use the mouse or keyboard, the app counts your active time.
-2. **Rest time.** When the active time reaches your *work time*, a "Time for a break" countdown appears at the top of the screen. It floats above other windows and does not block clicks. When it ends, tracking starts again from zero.
+2. **Rest time.** When the active time reaches your *work time*, a "Time for a break" countdown appears at the top of the screen. It floats above other windows and does not block clicks. When it ends, a short three-note sound plays (optional) and tracking starts again from zero.
 3. **Pausing.** If you stop using the mouse and keyboard for a few seconds (the *idle after* setting), tracking pauses.
 4. **Natural breaks.** While paused, a countdown of the same length as the rest time runs in the background.
    - If it finishes, you have rested long enough and the timer resets to zero.
@@ -22,6 +22,7 @@ Open them by clicking the menu bar icon.
 | Work time | Minutes of active use before the rest time starts | 20 min | 1 min – 24 hours |
 | Rest time | Length of the visible countdown, and of the background countdown while you are away | 20 sec | 5 sec – 1 hour |
 | Idle after | Seconds without input before you count as "not using the Mac" | 5 sec | 1 sec – 1 minute |
+| Play sound | Play a happy three-note sound when the rest time ends | on | on / off |
 | Start at login | Open the app automatically when you log in | off | |
 
 The popover also has a **Reset timer** button and a **Quit** button. Settings are saved automatically. The active time is not saved: it starts from zero each time the app launches.

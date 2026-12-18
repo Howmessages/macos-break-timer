@@ -64,6 +64,7 @@ struct MenuView: View {
 	@AppStorage(Settings.workMinutes) private var workMinutes = Settings.defaultWorkMinutes
 	@AppStorage(Settings.countdownSeconds) private var countdownSeconds = Settings.defaultCountdownSeconds
 	@AppStorage(Settings.idleSeconds) private var idleSeconds = Settings.defaultIdleSeconds
+	@AppStorage(Settings.playSound) private var playSound = Settings.defaultPlaySound
 	@StateObject private var login = LoginItem()
 
 	var body: some View {
@@ -77,6 +78,7 @@ struct MenuView: View {
 			Stepper("Work time: \(workMinutes) min", value: $workMinutes, in: 1...1440)
 			Stepper("Rest time: \(countdownSeconds) sec", value: $countdownSeconds, in: 5...3600, step: 5)
 			Stepper("Idle after: \(idleSeconds) sec", value: $idleSeconds, in: 1...60)
+			Toggle("Play sound when rest time ends", isOn: $playSound)
 			Toggle("Start at login", isOn: Binding(get: { login.enabled }, set: { login.set($0) }))
 			Divider()
 			HStack {
